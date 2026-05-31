@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LLM Pipeline Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0a0a0a;
+    --s1:      #111;
+    --s2:      #161616;
+    --s3:      #1e1e1e;
+    --b1:      #2a2a2a;
+    --b2:      #333;
+    --b3:      #444;
+    --m1:      #666;
+    --m2:      #888;
+    --m3:      #aaa;
+    --hi:      #e8e8e8;
+    --white:   #f0f0f0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    display: block;
+    height: 1px;
+    background: var(--b2);
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 32px 100px;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--b1);
+    padding-bottom: 36px;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--m1);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(38px, 6vw, 60px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+  h1 em { font-style: italic; color: var(--m2); }
+
+  .header-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--m1);
+    max-width: 440px;
+    line-height: 1.7;
+  }
+
+  /* ── Section label ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--m1);
+    margin-bottom: 14px;
+  }
+
+  /* ── Config card ── */
+  .config {
+    background: var(--s1);
+    border: 1px solid var(--b1);
+    border-radius: 6px;
+    padding: 28px;
+    margin-bottom: 48px;
+  }
+
+  .field { margin-bottom: 24px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-label {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--m1);
+    margin-bottom: 8px;
+  }
+
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--b3); flex-shrink: 0;
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+  .dot.on  { background: #4ade80; box-shadow: 0 0 6px #4ade8066; }
+  .dot.off { background: #f87171; }
+
+  input[type=text], textarea {
+    display: block; width: 100%;
+    background: var(--s2);
+    border: 1px solid var(--b1);
+    border-radius: 4px;
+    padding: 11px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type=text]:focus,
+  textarea:focus { border-color: var(--b3); }
+  input[type=text]::placeholder,
+  textarea::placeholder { color: var(--m1); }
+
+  textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 76px;
+    line-height: 1.6;
+  }
+
+  /* ── Model pills ── */
+  .model-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .model-pill {
+    border: 1px solid var(--b1);
+    border-radius: 4px;
+    padding: 10px 16px;
+    cursor: pointer;
+    background: var(--s2);
+    color: var(--m2);
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .model-pill:hover { border-color: var(--b3); color: var(--hi); }
+  .model-pill.active {
+    background: var(--white);
+    border-color: var(--white);
+    color: #0a0a0a;
+  }
+  .pill-name { font-weight: 600; font-size: 13px; }
+  .pill-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; opacity: 0.55;
+  }
+
+  /* ── Slider ── */
+  .slider-wrap { display: flex; align-items: center; gap: 14px; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none;
+    height: 1px; background: var(--b2);
+    border-radius: 2px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--white); cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--m3);
+    min-width: 26px; text-align: right;
+  }
+
+  /* ── Run button ── */
+  .run-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 14px;
+    background: var(--white);
+    color: #0a0a0a;
+    border: none; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.02em;
+    transition: all 0.15s;
+  }
+  .run-btn:hover:not(:disabled) {
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--b3), 0 6px 24px rgba(255,255,255,0.08);
+    transform: translateY(-1px);
+  }
+  .run-btn:disabled {
+    background: var(--b1); color: var(--m1);
+    cursor: not-allowed; transform: none; box-shadow: none;
+  }
+
+  /* ── Pipeline ── */
+  .pipeline-wrap { position: relative; }
+
+  .spine {
+    position: absolute;
+    left: 19px; top: 20px; bottom: 20px;
+    width: 1px; background: var(--b1);
+  }
+
+  .step { display: flex; gap: 20px; margin-bottom: 4px; position: relative; }
+
+  /* node */
+  .step-node {
+    flex-shrink: 0;
+    width: 39px; height: 39px; border-radius: 50%;
+    border: 1px solid var(--b1);
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; position: relative; z-index: 1;
+    transition: all 0.3s;
+    color: var(--m2);
+  }
+  .step.active .step-node { border-color: var(--b3); background: var(--s2); color: var(--white); }
+  .step.done   .step-node { border-color: var(--white); background: var(--white); }
+
+  /* content */
+  .step-content { flex: 1; padding-bottom: 28px; }
+  .step:last-child .step-content { padding-bottom: 0; }
+
+  .step-head {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    min-height: 39px; padding-top: 8px;
+  }
+
+  .step-name {
+    font-weight: 500; font-size: 14px;
+    color: var(--m1); transition: color 0.3s;
+  }
+  .step.active .step-name,
+  .step.done   .step-name { color: var(--white); }
+
+  .step-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--b1);
+    color: var(--m1); background: transparent;
+    transition: all 0.3s; white-space: nowrap;
+  }
+  .step.active .step-badge { border-color: var(--b3); color: var(--m3); }
+  .step.done   .step-badge { border-color: transparent; background: var(--b2); color: var(--m3); }
+
+  /* body */
+  .step-body {
+    display: none;
+    margin-top: 10px;
+    padding: 16px 18px;
+    background: var(--s1);
+    border: 1px solid var(--b1);
+    border-radius: 4px;
+    animation: slideIn 0.22s ease;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(-5px); }
+    to   { opacity:1; transform:none; }
+  }
+  .step.active .step-body,
+  .step.done   .step-body { display: block; }
+
+  .hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--m1);
+    margin-bottom: 10px; line-height: 1.65;
+  }
+
+  .mono-block {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--m3);
+    line-height: 1.75; white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* ── Token chips ── */
+  .token-flow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .tchip {
+    display: inline-flex; flex-direction: column;
+    align-items: center; gap: 2px;
+    padding: 5px 9px;
+    border: 1px solid var(--b2);
+    border-radius: 3px;
+    background: var(--s2);
+    animation: chipPop 0.18s ease backwards;
+  }
+  @keyframes chipPop {
+    from { opacity:0; transform:scale(0.8) translateY(4px); }
+    to   { opacity:1; transform:none; }
+  }
+  .tchip .tw { font-family:'DM Mono',monospace; font-size:12px; font-weight:500; color:var(--hi); }
+  .tchip .ti { font-family:'DM Mono',monospace; font-size:9px; color:var(--m1); }
+
+  .tchip.gen { background: var(--s3); border-color: var(--b3); }
+  .tchip.gen .tw { color: var(--white); }
+  .tchip.gen .ti { color: var(--m2); }
+
+  /* ── Stats ── */
+  .stats { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .stat {
+    font-family:'DM Mono',monospace; font-size:11px;
+    color:var(--m1); border:1px solid var(--b1);
+    border-radius:3px; padding:4px 10px; background:var(--s2);
+  }
+  .stat strong { color:var(--m3); }
+
+  /* ── Output ── */
+  .output-box { margin-top:10px; }
+  .output-lbl {
+    font-family:'DM Mono',monospace; font-size:10px;
+    letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--m1); margin-bottom:10px;
+  }
+  .output-text {
+    font-family:'DM Serif Display',serif;
+    font-size:18px; line-height:1.65;
+    color:var(--white);
+    border-left:2px solid var(--b3);
+    padding-left:16px;
+  }
+
+  /* ── Spinner ── */
+  .spin {
+    display:inline-block; width:11px; height:11px;
+    border:1.5px solid var(--b3); border-top-color:var(--m3);
+    border-radius:50%; animation:rot 0.65s linear infinite;
+    vertical-align:middle; margin-right:5px;
+  }
+  @keyframes rot { to { transform:rotate(360deg); } }
+
+  @media(max-width:520px){
+    .page { padding:32px 16px 80px; }
+    .model-row { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">Research Tool · 2025</p>
+    <h1>LLM Pipeline<br><em>Visualizer</em></h1>
+    <p class="header-desc">Watch a language model process your prompt — token by token.</p>
+  </header>
+
+  <div class="config">
+
+    <div class="field">
+      <div class="field-label">
+        <div class="dot" id="dot"></div>
+        Backend URL
+      </div>
+      <input type="text" id="backendUrl"
+        placeholder="https://xxxx-xx.ngrok-free.app"
+        onblur="checkConn()" onchange="checkConn()"/>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Model</div>
+      <div class="model-row">
+        <button class="model-pill active" data-key="tinyllama" onclick="pick(this)">
+          <span class="pill-name">TinyLlama</span>
+          <span class="pill-note">1.1B · fastest</span>
+        </button>
+        <button class="model-pill" data-key="phi2" onclick="pick(this)">
+          <span class="pill-name">Phi-2</span>
+          <span class="pill-note">2.7B · balanced</span>
+        </button>
+        <button class="model-pill" data-key="opt" onclick="pick(this)">
+          <span class="pill-name">OPT</span>
+          <span class="pill-note">1.3B · open</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Prompt</div>
+      <textarea id="promptInput" placeholder="e.g.  Artificial intelligence is..."></textarea>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Max new tokens — <span id="tokLbl">60</span></div>
+      <div class="slider-wrap">
+        <input type="range" id="tokSlider" min="20" max="150" value="60"
+          oninput="document.getElementById('tokLbl').textContent=this.value"/>
+      </div>
+    </div>
+
+    <button class="run-btn" id="runBtn" onclick="run()">
+      ▶ &nbsp; Run Pipeline
+    </button>
+  </div>
+
+  <p class="section-label">Execution Pipeline</p>
+
+  <div class="pipeline-wrap">
+    <div class="spine"></div>
+
+    <div class="step" id="s-input">
+      <div class="step-node">📝</div>
+      <div class="step-content">
+        <div class="step-head">
+          <span class="step-name">Input Text</span>
+          <span class="step-badge">waiting</span>
+        </div>
+        <div class="step-body">
+          <p class="hint">→ raw text string passed to tokenizer</p>
+          <div class="mono-block" id="d-input"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s-loading">
+      <div class="step-node">⚙</div>
+      <div class="step-content">
+        <div class="step-head">
+          <span class="step-name">Model Loading</span>
+          <span class="step-badge">waiting</span>
+        </div>
+        <div class="step-body">
+          <p class="hint">→ AutoTokenizer + AutoModelForCausalLM loaded from HuggingFace</p>
+          <div class="mono-block" id="d-loading"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s-tokenizing">
+      <div class="step-node">🔤</div>
+      <div class="step-content">
+        <div class="step-head">
+          <span class="step-name">Tokenization</span>
+          <span class="step-badge">waiting</span>
+        </div>
+        <div class="step-body">
+          <p class="hint">→ text split into subword tokens, each mapped to an integer ID</p>
+          <div class="token-flow" id="d-tokens"></div>
+          <div class="stats" id="d-tok-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s-generating">
+      <div class="step-node">🧠</div>
+      <div class="step-content">
+        <div class="step-head">
+          <span class="step-name">Transformer — next-token prediction</span>
+          <span class="step-badge">waiting</span>
+        </div>
+        <div class="step-body">
+          <p class="hint">→ model.generate() predicts one token at a time, auto-regressively</p>
+          <div class="token-flow" id="d-gentokens"></div>
+          <div class="stats" id="d-gen-stats"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s-detokenizing">
+      <div class="step-node">🔁</div>
+      <div class="step-content">
+        <div class="step-head">
+          <span class="step-name">Detokenization</span>
+          <span class="step-badge">waiting</span>
+        </div>
+        <div class="step-body">
+          <p class="hint">→ tokenizer.decode() converts predicted IDs back to readable text</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step" id="s-done">
+      <div class="step-node">✓</div>
+      <div class="step-content">
+        <div class="step-head">
+          <span class="step-name">Output</span>
+          <span class="step-badge">waiting</span>
+        </div>
+        <div class="step-body">
+          <div class="output-box">
+            <p class="output-lbl">Generated response</p>
+            <p class="output-text" id="d-output">—</p>
+          </div>
+          <div class="stats" id="d-final-stats"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let model = 'tinyllama';
+
+  function pick(btn) {
+    document.querySelectorAll('.model-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    model = btn.dataset.key;
+  }
+
+  function setState(id, state, badge) {
+    const el = document.getElementById('s-' + id);
+    el.className = 'step ' + (state || '');
+    const b = el.querySelector('.step-badge');
+    if (state === 'active') {
+      b.innerHTML = '<span class="spin"></span>' + (badge || 'running');
+    } else {
+      b.textContent = badge || 'waiting';
+    }
+  }
+
+  function reset() {
+    ['input','loading','tokenizing','generating','detokenizing','done'].forEach(s => setState(s,'','waiting'));
+    ['d-input','d-loading','d-tokens','d-tok-stats','d-gentokens','d-gen-stats','d-final-stats']
+      .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ''; });
+    document.getElementById('d-output').textContent = '—';
+  }
+
+  function chip(token, id, gen=false) {
+    const d = document.createElement('div');
+    d.className = 'tchip' + (gen ? ' gen' : '');
+    d.innerHTML = `<span class="tw">${esc(token)}</span><span class="ti">${id}</span>`;
+    return d;
+  }
+
+  function stat(label, val) {
+    const d = document.createElement('div');
+    d.className = 'stat';
+    d.innerHTML = `${label}: <strong>${val}</strong>`;
+    return d;
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  async function checkConn() {
+    const url = document.getElementById('backendUrl').value.trim().replace(/\/$/,'');
+    const dot = document.getElementById('dot');
+    if (!url) { dot.className = 'dot'; return; }
+    try {
+      const r = await fetch(url + '/', { signal: AbortSignal.timeout(4000) });
+      dot.className = r.ok ? 'dot on' : 'dot off';
+    } catch { dot.className = 'dot off'; }
+  }
+
+  async function run() {
+    const url = document.getElementById('backendUrl').value.trim().replace(/\/$/,'');
+    const prompt = document.getElementById('promptInput').value.trim();
+    const maxTok = parseInt(document.getElementById('tokSlider').value);
+
+    if (!url)    { alert('Paste your Colab ngrok URL first!'); return; }
+    if (!prompt) { alert('Enter a prompt!'); return; }
+
+    reset();
+    const btn = document.getElementById('runBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Running…';
+
+    setState('input', 'done', 'received');
+    document.getElementById('d-input').textContent = prompt;
+
+    try {
+      const res = await fetch(`${url}/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, model_key: model, max_new_tokens: maxTok })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const raw = line.slice(5).trim();
+          if (!raw) continue;
+          try { handle(JSON.parse(raw)); } catch(e) {}
+        }
+      }
+    } catch(e) {
+      alert('Error: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '▶ &nbsp; Run Pipeline';
+    }
+  }
+
+  function handle(ev) {
+    switch(ev.step) {
+      case 'loading':
+        setState('loading', 'active', 'loading model');
+        break;
+      case 'loading_done':
+        setState('loading', 'done', 'loaded');
+        document.getElementById('d-loading').textContent =
+          `model:     ${ev.model_label}\nload time: ${ev.load_time_sec}s`;
+        break;
+      case 'tokenizing':
+        setState('tokenizing', 'active', 'tokenizing');
+        break;
+      case 'tokenizing_done': {
+        setState('tokenizing', 'done', 'done');
+        const tg = document.getElementById('d-tokens');
+        (ev.token_pairs||[]).forEach((p,i) => {
+          const c = chip(p.token, p.id);
+          c.style.animationDelay = (i * 35) + 'ms';
+          tg.appendChild(c);
+        });
+        const ts = document.getElementById('d-tok-stats');
+        ts.appendChild(stat('input tokens', ev.token_count));
+        break;
+      }
+      case 'generating':
+        setState('generating', 'active', 'predicting');
+        break;
+      case 'generating_done': {
+        setState('generating', 'done', 'done');
+        const gg = document.getElementById('d-gentokens');
+        (ev.new_token_pairs||[]).forEach((p,i) => {
+          const c = chip(p.token, p.id, true);
+          c.style.animationDelay = (i * 25) + 'ms';
+          gg.appendChild(c);
+        });
+        const gs = document.getElementById('d-gen-stats');
+        gs.appendChild(stat('new tokens', ev.new_token_count));
+        gs.appendChild(stat('time', ev.generation_time_sec + 's'));
+        gs.appendChild(stat('speed', ev.tokens_per_sec + ' tok/s'));
+        break;
+      }
+      case 'detokenizing':
+        setState('detokenizing', 'active', 'decoding');
+        break;
+      case 'done':
+        setState('detokenizing', 'done', 'done');
+        setState('done', 'done', 'complete');
+        document.getElementById('d-output').textContent = ev.generated_text || ev.full_output || '—';
+        const fs = document.getElementById('d-final-stats');
+        fs.appendChild(stat('total time', ev.total_time_sec + 's'));
+        break;
+      case 'error':
+        alert('Backend error: ' + ev.message);
+        break;
+    }
+  }
+</script>
+</body>
+</html>
+
