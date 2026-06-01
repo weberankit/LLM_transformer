@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,23 +9,27 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
   :root {
-    --bg:      #0a0a0a;
-    --s1:      #111;
-    --s2:      #161616;
-    --s3:      #1e1e1e;
-    --b1:      #2a2a2a;
-    --b2:      #333;
-    --b3:      #444;
-    --m1:      #666;
-    --m2:      #888;
-    --m3:      #aaa;
-    --hi:      #e8e8e8;
-    --white:   #f0f0f0;
+    --bg:    #0a0a0a;
+    --s1:    #111;
+    --s2:    #161616;
+    --s3:    #1e1e1e;
+    --b1:    #2a2a2a;
+    --b2:    #333;
+    --b3:    #444;
+    --m1:    #666;
+    --m2:    #888;
+    --m3:    #aaa;
+    --hi:    #e8e8e8;
+    --white: #f0f0f0;
+    --err:   #f87171;
+    --ok:    #4ade80;
+    --amber: #f59e0b;
+    --blue:  #60a5fa;
+    --purple:#a78bfa;
+    --teal:  #2dd4bf;
   }
-
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-
   body {
     background: var(--bg);
     color: var(--white);
@@ -32,330 +38,150 @@
     line-height: 1.6;
     min-height: 100vh;
   }
+  .page { max-width: 820px; margin: 0 auto; padding: 56px 32px 100px; }
 
-  body::before {
-    content: '';
-    display: block;
-    height: 1px;
-    background: var(--b2);
-  }
+  /* Header */
+  header { border-bottom: 1px solid var(--b1); padding-bottom: 36px; margin-bottom: 48px; }
+  .eyebrow { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.25em; text-transform:uppercase; color:var(--m1); margin-bottom:16px; }
+  h1 { font-family:'DM Serif Display',serif; font-size:clamp(38px,6vw,60px); font-weight:400; line-height:1.05; letter-spacing:-0.02em; color:var(--white); margin-bottom:14px; }
+  h1 em { font-style:italic; color:var(--m2); }
+  .header-desc { font-family:'DM Mono',monospace; font-size:12px; color:var(--m1); max-width:500px; line-height:1.7; }
 
-  .page {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 56px 32px 100px;
-  }
+  .section-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.25em; text-transform:uppercase; color:var(--m1); margin-bottom:14px; }
 
-  /* ── Header ── */
-  header {
-    border-bottom: 1px solid var(--b1);
-    padding-bottom: 36px;
-    margin-bottom: 48px;
-  }
+  /* Config */
+  .config { background:var(--s1); border:1px solid var(--b1); border-radius:6px; padding:28px; margin-bottom:48px; }
+  .field { margin-bottom:24px; }
+  .field:last-child { margin-bottom:0; }
+  .field-label { display:flex; align-items:center; gap:8px; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--m1); margin-bottom:8px; }
+  .dot { width:6px; height:6px; border-radius:50%; background:var(--b3); flex-shrink:0; transition:background 0.3s,box-shadow 0.3s; }
+  .dot.on  { background:var(--ok);  box-shadow:0 0 6px #4ade8066; }
+  .dot.off { background:var(--err); box-shadow:0 0 6px #f8717166; }
+  input[type=text], textarea { display:block; width:100%; background:var(--s2); border:1px solid var(--b1); border-radius:4px; padding:11px 14px; font-family:'DM Mono',monospace; font-size:12.5px; color:var(--white); outline:none; transition:border-color 0.2s; }
+  input[type=text]:focus, textarea:focus { border-color:var(--b3); }
+  input[type=text]::placeholder, textarea::placeholder { color:var(--m1); }
+  textarea { font-family:'DM Sans',sans-serif; font-size:14px; resize:vertical; min-height:76px; line-height:1.6; }
 
-  .eyebrow {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--m1);
-    margin-bottom: 16px;
-  }
+  /* Model pills */
+  .model-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .model-pill { border:1px solid var(--b1); border-radius:4px; padding:10px 16px; cursor:pointer; background:var(--s2); color:var(--m2); transition:all 0.15s; font-family:'DM Sans',sans-serif; display:flex; flex-direction:column; gap:3px; }
+  .model-pill:hover { border-color:var(--b3); color:var(--hi); }
+  .model-pill.active { background:var(--white); border-color:var(--white); color:#0a0a0a; }
+  .pill-name { font-weight:600; font-size:13px; }
+  .pill-note { font-family:'DM Mono',monospace; font-size:10px; opacity:0.55; }
 
-  h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(38px, 6vw, 60px);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--white);
-    margin-bottom: 14px;
-  }
-  h1 em { font-style: italic; color: var(--m2); }
+  /* Slider */
+  .slider-wrap { display:flex; align-items:center; gap:14px; }
+  input[type=range] { flex:1; -webkit-appearance:none; height:1px; background:var(--b2); border-radius:2px; outline:none; cursor:pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%; background:var(--white); cursor:pointer; transition:transform 0.15s; }
+  input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.3); }
+  .slider-val { font-family:'DM Mono',monospace; font-size:12px; color:var(--m3); min-width:26px; text-align:right; }
 
-  .header-desc {
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    color: var(--m1);
-    max-width: 440px;
-    line-height: 1.7;
-  }
+  /* Buttons */
+  .btn-row { display:flex; gap:8px; }
+  .run-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:10px; padding:14px; background:var(--white); color:#0a0a0a; border:none; border-radius:4px; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600; cursor:pointer; letter-spacing:0.02em; transition:all 0.15s; }
+  .run-btn:hover:not(:disabled) { background:#fff; box-shadow:0 0 0 1px var(--b3),0 6px 24px rgba(255,255,255,0.08); transform:translateY(-1px); }
+  .run-btn:disabled { background:var(--b1); color:var(--m1); cursor:not-allowed; transform:none; box-shadow:none; }
+  .stop-btn { display:none; align-items:center; justify-content:center; padding:14px 20px; background:transparent; color:var(--err); border:1px solid #f8717144; border-radius:4px; font-family:'DM Mono',monospace; font-size:12px; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+  .stop-btn:hover { border-color:var(--err); background:#f8717111; }
+  .stop-btn.visible { display:flex; }
 
-  /* ── Section label ── */
-  .section-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--m1);
-    margin-bottom: 14px;
-  }
+  /* Error */
+  .err-banner { display:none; background:#1a0a0a; border:1px solid #f8717133; border-radius:4px; padding:12px 16px; margin-bottom:24px; font-family:'DM Mono',monospace; font-size:12px; color:var(--err); line-height:1.65; word-break:break-word; }
+  .err-banner.visible { display:block; }
 
-  /* ── Config card ── */
-  .config {
-    background: var(--s1);
-    border: 1px solid var(--b1);
-    border-radius: 6px;
-    padding: 28px;
-    margin-bottom: 48px;
-  }
+  /* Pipeline steps */
+  .pipeline-wrap { position:relative; }
+  .spine { position:absolute; left:19px; top:20px; bottom:20px; width:1px; background:var(--b1); }
+  .step { display:flex; gap:20px; margin-bottom:4px; position:relative; }
+  .step-node { flex-shrink:0; width:39px; height:39px; border-radius:50%; border:1px solid var(--b1); background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:15px; position:relative; z-index:1; transition:all 0.3s; color:var(--m2); }
+  .step.active .step-node { border-color:var(--b3); background:var(--s2); color:var(--white); }
+  .step.done   .step-node { border-color:var(--white); background:var(--white); }
+  .step-content { flex:1; padding-bottom:28px; }
+  .step:last-child .step-content { padding-bottom:0; }
+  .step-head { display:flex; align-items:center; justify-content:space-between; min-height:39px; padding-top:8px; }
+  .step-name { font-weight:500; font-size:14px; color:var(--m1); transition:color 0.3s; }
+  .step.active .step-name, .step.done .step-name { color:var(--white); }
+  .step-badge { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.1em; padding:3px 10px; border-radius:20px; border:1px solid var(--b1); color:var(--m1); background:transparent; transition:all 0.3s; white-space:nowrap; }
+  .step.active .step-badge { border-color:var(--b3); color:var(--m3); }
+  .step.done   .step-badge { border-color:transparent; background:var(--b2); color:var(--m3); }
+  .step-body { display:none; margin-top:10px; padding:16px 18px; background:var(--s1); border:1px solid var(--b1); border-radius:4px; animation:slideIn 0.22s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-5px);} to{opacity:1;transform:none;} }
+  .step.active .step-body, .step.done .step-body { display:block; }
+  .hint { font-family:'DM Mono',monospace; font-size:11px; color:var(--m1); margin-bottom:10px; line-height:1.65; }
+  .mono-block { font-family:'DM Mono',monospace; font-size:12px; color:var(--m3); line-height:1.75; white-space:pre-wrap; word-break:break-word; }
 
-  .field { margin-bottom: 24px; }
-  .field:last-child { margin-bottom: 0; }
-
-  .field-label {
-    display: flex; align-items: center; gap: 8px;
-    font-family: 'DM Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--m1);
-    margin-bottom: 8px;
-  }
-
-  .dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--b3); flex-shrink: 0;
-    transition: background 0.3s, box-shadow 0.3s;
-  }
-  .dot.on  { background: #4ade80; box-shadow: 0 0 6px #4ade8066; }
-  .dot.off { background: #f87171; }
-
-  input[type=text], textarea {
-    display: block; width: 100%;
-    background: var(--s2);
-    border: 1px solid var(--b1);
-    border-radius: 4px;
-    padding: 11px 14px;
-    font-family: 'DM Mono', monospace;
-    font-size: 12.5px;
-    color: var(--white);
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  input[type=text]:focus,
-  textarea:focus { border-color: var(--b3); }
-  input[type=text]::placeholder,
-  textarea::placeholder { color: var(--m1); }
-
-  textarea {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    resize: vertical;
-    min-height: 76px;
-    line-height: 1.6;
-  }
-
-  /* ── Model pills ── */
-  .model-row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-  .model-pill {
-    border: 1px solid var(--b1);
-    border-radius: 4px;
-    padding: 10px 16px;
-    cursor: pointer;
-    background: var(--s2);
-    color: var(--m2);
-    transition: all 0.15s;
-    font-family: 'DM Sans', sans-serif;
-    display: flex; flex-direction: column; gap: 3px;
-  }
-  .model-pill:hover { border-color: var(--b3); color: var(--hi); }
-  .model-pill.active {
-    background: var(--white);
-    border-color: var(--white);
-    color: #0a0a0a;
-  }
-  .pill-name { font-weight: 600; font-size: 13px; }
-  .pill-note {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; opacity: 0.55;
-  }
-
-  /* ── Slider ── */
-  .slider-wrap { display: flex; align-items: center; gap: 14px; }
-  input[type=range] {
-    flex: 1; -webkit-appearance: none;
-    height: 1px; background: var(--b2);
-    border-radius: 2px; outline: none; cursor: pointer;
-  }
-  input[type=range]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 13px; height: 13px; border-radius: 50%;
-    background: var(--white); cursor: pointer;
-    transition: transform 0.15s;
-  }
-  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
-  .slider-val {
-    font-family: 'DM Mono', monospace;
-    font-size: 12px; color: var(--m3);
-    min-width: 26px; text-align: right;
-  }
-
-  /* ── Run button ── */
-  .run-btn {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; padding: 14px;
-    background: var(--white);
-    color: #0a0a0a;
-    border: none; border-radius: 4px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px; font-weight: 600;
-    cursor: pointer; letter-spacing: 0.02em;
-    transition: all 0.15s;
-  }
-  .run-btn:hover:not(:disabled) {
-    background: #fff;
-    box-shadow: 0 0 0 1px var(--b3), 0 6px 24px rgba(255,255,255,0.08);
-    transform: translateY(-1px);
-  }
-  .run-btn:disabled {
-    background: var(--b1); color: var(--m1);
-    cursor: not-allowed; transform: none; box-shadow: none;
-  }
-
-  /* ── Pipeline ── */
-  .pipeline-wrap { position: relative; }
-
-  .spine {
-    position: absolute;
-    left: 19px; top: 20px; bottom: 20px;
-    width: 1px; background: var(--b1);
-  }
-
-  .step { display: flex; gap: 20px; margin-bottom: 4px; position: relative; }
-
-  /* node */
-  .step-node {
-    flex-shrink: 0;
-    width: 39px; height: 39px; border-radius: 50%;
-    border: 1px solid var(--b1);
-    background: var(--bg);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px; position: relative; z-index: 1;
-    transition: all 0.3s;
-    color: var(--m2);
-  }
-  .step.active .step-node { border-color: var(--b3); background: var(--s2); color: var(--white); }
-  .step.done   .step-node { border-color: var(--white); background: var(--white); }
-
-  /* content */
-  .step-content { flex: 1; padding-bottom: 28px; }
-  .step:last-child .step-content { padding-bottom: 0; }
-
-  .step-head {
-    display: flex; align-items: center;
-    justify-content: space-between;
-    min-height: 39px; padding-top: 8px;
-  }
-
-  .step-name {
-    font-weight: 500; font-size: 14px;
-    color: var(--m1); transition: color 0.3s;
-  }
-  .step.active .step-name,
-  .step.done   .step-name { color: var(--white); }
-
-  .step-badge {
-    font-family: 'DM Mono', monospace;
-    font-size: 10px; letter-spacing: 0.1em;
-    padding: 3px 10px; border-radius: 20px;
-    border: 1px solid var(--b1);
-    color: var(--m1); background: transparent;
-    transition: all 0.3s; white-space: nowrap;
-  }
-  .step.active .step-badge { border-color: var(--b3); color: var(--m3); }
-  .step.done   .step-badge { border-color: transparent; background: var(--b2); color: var(--m3); }
-
-  /* body */
-  .step-body {
-    display: none;
-    margin-top: 10px;
-    padding: 16px 18px;
-    background: var(--s1);
-    border: 1px solid var(--b1);
-    border-radius: 4px;
-    animation: slideIn 0.22s ease;
-  }
-  @keyframes slideIn {
-    from { opacity:0; transform:translateY(-5px); }
-    to   { opacity:1; transform:none; }
-  }
-  .step.active .step-body,
-  .step.done   .step-body { display: block; }
-
-  .hint {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px; color: var(--m1);
-    margin-bottom: 10px; line-height: 1.65;
-  }
-
-  .mono-block {
-    font-family: 'DM Mono', monospace;
-    font-size: 12px; color: var(--m3);
-    line-height: 1.75; white-space: pre-wrap; word-break: break-word;
-  }
-
-  /* ── Token chips ── */
-  .token-flow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-
-  .tchip {
-    display: inline-flex; flex-direction: column;
-    align-items: center; gap: 2px;
-    padding: 5px 9px;
-    border: 1px solid var(--b2);
-    border-radius: 3px;
-    background: var(--s2);
-    animation: chipPop 0.18s ease backwards;
-  }
-  @keyframes chipPop {
-    from { opacity:0; transform:scale(0.8) translateY(4px); }
-    to   { opacity:1; transform:none; }
-  }
+  /* Token chips */
+  .token-flow { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tchip { display:inline-flex; flex-direction:column; align-items:center; gap:2px; padding:5px 9px; border:1px solid var(--b2); border-radius:3px; background:var(--s2); animation:chipPop 0.18s ease backwards; }
+  @keyframes chipPop { from{opacity:0;transform:scale(0.8) translateY(4px);} to{opacity:1;transform:none;} }
   .tchip .tw { font-family:'DM Mono',monospace; font-size:12px; font-weight:500; color:var(--hi); }
   .tchip .ti { font-family:'DM Mono',monospace; font-size:9px; color:var(--m1); }
+  .tchip.gen { background:var(--s3); border-color:var(--b3); }
+  .tchip.gen .tw { color:var(--white); }
+  .tchip.gen .ti { color:var(--m2); }
 
-  .tchip.gen { background: var(--s3); border-color: var(--b3); }
-  .tchip.gen .tw { color: var(--white); }
-  .tchip.gen .ti { color: var(--m2); }
-
-  /* ── Stats ── */
+  /* Stats */
   .stats { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .stat {
-    font-family:'DM Mono',monospace; font-size:11px;
-    color:var(--m1); border:1px solid var(--b1);
-    border-radius:3px; padding:4px 10px; background:var(--s2);
-  }
+  .stat { font-family:'DM Mono',monospace; font-size:11px; color:var(--m1); border:1px solid var(--b1); border-radius:3px; padding:4px 10px; background:var(--s2); }
   .stat strong { color:var(--m3); }
 
-  /* ── Output ── */
+  /* Output */
   .output-box { margin-top:10px; }
-  .output-lbl {
-    font-family:'DM Mono',monospace; font-size:10px;
-    letter-spacing:0.2em; text-transform:uppercase;
-    color:var(--m1); margin-bottom:10px;
-  }
-  .output-text {
-    font-family:'DM Serif Display',serif;
-    font-size:18px; line-height:1.65;
-    color:var(--white);
-    border-left:2px solid var(--b3);
-    padding-left:16px;
-  }
+  .output-lbl { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--m1); margin-bottom:10px; }
+  .output-text { font-family:'DM Serif Display',serif; font-size:18px; line-height:1.65; color:var(--white); border-left:2px solid var(--b3); padding-left:16px; }
 
-  /* ── Spinner ── */
-  .spin {
-    display:inline-block; width:11px; height:11px;
-    border:1.5px solid var(--b3); border-top-color:var(--m3);
-    border-radius:50%; animation:rot 0.65s linear infinite;
-    vertical-align:middle; margin-right:5px;
+  /* Spinner */
+  .spin { display:inline-block; width:11px; height:11px; border:1.5px solid var(--b3); border-top-color:var(--m3); border-radius:50%; animation:rot 0.65s linear infinite; vertical-align:middle; margin-right:5px; }
+  @keyframes rot { to{transform:rotate(360deg);} }
+
+  /* ═══════════════════════════════════════════════
+     TRANSFORMER VISUALIZATION
+  ═══════════════════════════════════════════════ */
+  .transformer-wrap {
+    margin-top: 20px;
+    border: 1px solid var(--b1);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--s2);
   }
-  @keyframes rot { to { transform:rotate(360deg); } }
+  .tfm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--b1);
+  }
+  .tfm-title { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--m2); }
+  .tfm-controls { display:flex; align-items:center; gap:12px; }
+  .tfm-toggle {
+    font-family:'DM Mono',monospace; font-size:10px; color:var(--m1);
+    background:transparent; border:1px solid var(--b2); border-radius:3px;
+    padding:4px 10px; cursor:pointer; transition:all 0.15s;
+  }
+  .tfm-toggle:hover { border-color:var(--b3); color:var(--m3); }
+  .tfm-toggle.on { border-color:var(--amber); color:var(--amber); }
+
+  .tfm-canvas-wrap { padding:16px; overflow-x:auto; }
+
+  /* Layers diagram */
+  .tfm-svg { display:block; width:100%; }
+
+  /* Attention legend */
+  .attn-legend { display:flex; align-items:center; gap:16px; padding:0 16px 12px; flex-wrap:wrap; }
+  .attn-legend-item { display:flex; align-items:center; gap:6px; font-family:'DM Mono',monospace; font-size:10px; color:var(--m2); }
+  .attn-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* Step interactive highlight */
+  .tfm-step-hint { font-family:'DM Mono',monospace; font-size:10px; color:var(--m1); padding:8px 16px; border-top:1px solid var(--b1); line-height:1.65; }
 
   @media(max-width:520px){
     .page { padding:32px 16px 80px; }
     .model-row { flex-direction:column; }
   }
+  @keyframes attentionPulse { 0%,100%{opacity:0.15} 50%{opacity:1} }
+  @keyframes layerGlow { 0%,100%{filter:none} 50%{filter:drop-shadow(0 0 4px var(--amber))} }
+  .attn-line-active { animation: attentionPulse 1.5s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -364,19 +190,18 @@
   <header>
     <p class="eyebrow">Research Tool · 2025</p>
     <h1>LLM Pipeline<br><em>Visualizer</em></h1>
-    <p class="header-desc">Watch a language model process your prompt — token by token.</p>
+    <p class="header-desc">Watch a language model process your prompt — token by token. See inside the transformer as it runs.</p>
   </header>
 
   <div class="config">
-
     <div class="field">
       <div class="field-label">
         <div class="dot" id="dot"></div>
-        Backend URL
+        Backend URL (ngrok)
       </div>
       <input type="text" id="backendUrl"
         placeholder="https://xxxx-xx.ngrok-free.app"
-        onblur="checkConn()" onchange="checkConn()"/>
+        oninput="scheduleCheck()" onblur="checkConn()"/>
     </div>
 
     <div class="field">
@@ -386,20 +211,24 @@
           <span class="pill-name">TinyLlama</span>
           <span class="pill-note">1.1B · fastest</span>
         </button>
-        <button class="model-pill" data-key="phi2" onclick="pick(this)">
-          <span class="pill-name">Phi-2</span>
-          <span class="pill-note">2.7B · balanced</span>
+        <button class="model-pill" data-key="gemma3b" onclick="pick(this)">
+          <span class="pill-name">Gemma 3</span>
+          <span class="pill-note">1B · Google</span>
         </button>
-        <button class="model-pill" data-key="opt" onclick="pick(this)">
-          <span class="pill-name">OPT</span>
-          <span class="pill-note">1.3B · open</span>
+        <button class="model-pill" data-key="qwen" onclick="pick(this)">
+          <span class="pill-name">Qwen 2.5</span>
+          <span class="pill-note">1.5B · balanced</span>
+        </button>
+        <button class="model-pill" data-key="smollm" onclick="pick(this)">
+          <span class="pill-name">SmolLM2</span>
+          <span class="pill-note">1.7B · efficient</span>
         </button>
       </div>
     </div>
 
     <div class="field">
       <div class="field-label">Prompt</div>
-      <textarea id="promptInput" placeholder="e.g.  Artificial intelligence is..."></textarea>
+      <textarea id="promptInput" placeholder="e.g.  Where is the best spot for hiking in India?"></textarea>
     </div>
 
     <div class="field">
@@ -410,9 +239,12 @@
       </div>
     </div>
 
-    <button class="run-btn" id="runBtn" onclick="run()">
-      ▶ &nbsp; Run Pipeline
-    </button>
+    <div id="errBanner" class="err-banner"></div>
+
+    <div class="btn-row">
+      <button class="run-btn" id="runBtn" onclick="run()">▶ &nbsp; Run Pipeline</button>
+      <button class="stop-btn" id="stopBtn" onclick="stopRun()">■ Stop</button>
+    </div>
   </div>
 
   <p class="section-label">Execution Pipeline</p>
@@ -420,6 +252,7 @@
   <div class="pipeline-wrap">
     <div class="spine"></div>
 
+    <!-- Step 1: Input -->
     <div class="step" id="s-input">
       <div class="step-node">📝</div>
       <div class="step-content">
@@ -434,6 +267,7 @@
       </div>
     </div>
 
+    <!-- Step 2: Loading -->
     <div class="step" id="s-loading">
       <div class="step-node">⚙</div>
       <div class="step-content">
@@ -442,12 +276,13 @@
           <span class="step-badge">waiting</span>
         </div>
         <div class="step-body">
-          <p class="hint">→ AutoTokenizer + AutoModelForCausalLM loaded from HuggingFace</p>
+          <p class="hint">→ AutoTokenizer + AutoModelForCausalLM from HuggingFace</p>
           <div class="mono-block" id="d-loading"></div>
         </div>
       </div>
     </div>
 
+    <!-- Step 3: Tokenization -->
     <div class="step" id="s-tokenizing">
       <div class="step-node">🔤</div>
       <div class="step-content">
@@ -463,6 +298,7 @@
       </div>
     </div>
 
+    <!-- Step 4: Transformer -->
     <div class="step" id="s-generating">
       <div class="step-node">🧠</div>
       <div class="step-content">
@@ -472,12 +308,39 @@
         </div>
         <div class="step-body">
           <p class="hint">→ model.generate() predicts one token at a time, auto-regressively</p>
+
+          <!-- ═══ TRANSFORMER VISUALIZATION ═══ -->
+          <div class="transformer-wrap" id="tfm-wrap">
+            <div class="tfm-header">
+              <span class="tfm-title">Inside the Transformer</span>
+              <div class="tfm-controls">
+                <button class="tfm-toggle" id="attnToggle" onclick="toggleAttn()">Attention ON</button>
+                <button class="tfm-toggle" id="animToggle" onclick="toggleAnim()">Animate</button>
+              </div>
+            </div>
+            <div class="tfm-canvas-wrap">
+              <svg id="tfmSvg" class="tfm-svg" viewBox="0 0 740 420" xmlns="http://www.w3.org/2000/svg">
+                <!-- Drawn by JS -->
+              </svg>
+            </div>
+            <div class="attn-legend">
+              <span class="attn-legend-item"><span class="attn-dot" style="background:#f59e0b"></span>High attention</span>
+              <span class="attn-legend-item"><span class="attn-dot" style="background:#3b82f6"></span>Medium attention</span>
+              <span class="attn-legend-item"><span class="attn-dot" style="background:#444"></span>Low attention</span>
+              <span class="attn-legend-item"><span class="attn-dot" style="background:#a78bfa; border-radius:2px"></span>Current token</span>
+            </div>
+            <div class="tfm-step-hint" id="tfmHint">
+              Run the pipeline to see the transformer process your tokens.
+            </div>
+          </div>
+
           <div class="token-flow" id="d-gentokens"></div>
           <div class="stats" id="d-gen-stats"></div>
         </div>
       </div>
     </div>
 
+    <!-- Step 5: Detokenize -->
     <div class="step" id="s-detokenizing">
       <div class="step-node">🔁</div>
       <div class="step-content">
@@ -491,6 +354,7 @@
       </div>
     </div>
 
+    <!-- Step 6: Output -->
     <div class="step" id="s-done">
       <div class="step-node">✓</div>
       <div class="step-content">
@@ -512,167 +376,634 @@
 </div>
 
 <script>
-  let model = 'tinyllama';
+/* ══════════════════════════════════════════════
+   MAIN STATE
+══════════════════════════════════════════════ */
+let model = 'tinyllama';
+let abortCtrl = null;
+let checkTimer = null;
 
-  function pick(btn) {
-    document.querySelectorAll('.model-pill').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    model = btn.dataset.key;
+/* ══════════════════════════════════════════════
+   TRANSFORMER VIZ STATE
+══════════════════════════════════════════════ */
+const TFM = {
+  showAttn: true,
+  animate: false,
+  animFrame: null,
+  tokens: [],
+  outputTokens: [],
+  currentStep: 'idle', // idle | embedding | attn | ffn | head | done
+  activeLayer: 0,
+  numLayers: 4,
+  numHeads: 4,
+  curTokenIdx: -1,
+  attnWeights: [],
+};
+
+function toggleAttn() {
+  TFM.showAttn = !TFM.showAttn;
+  const btn = document.getElementById('attnToggle');
+  btn.textContent = TFM.showAttn ? 'Attention ON' : 'Attention OFF';
+  btn.classList.toggle('on', TFM.showAttn);
+  drawTransformer();
+}
+
+function toggleAnim() {
+  TFM.animate = !TFM.animate;
+  const btn = document.getElementById('animToggle');
+  btn.textContent = TFM.animate ? 'Animating...' : 'Animate';
+  btn.classList.toggle('on', TFM.animate);
+  if (TFM.animate && TFM.currentStep !== 'idle') {
+    runTransformerAnimation();
+  } else if (!TFM.animate && TFM.animFrame) {
+    cancelAnimationFrame(TFM.animFrame);
+    TFM.animFrame = null;
+  }
+}
+
+/* Generate pseudo-random attention weights for visualization */
+function genAttnWeights(n, focusIdx) {
+  const w = [];
+  let sum = 0;
+  for (let i = 0; i < n; i++) {
+    let v = Math.random() * 0.3;
+    if (i === focusIdx) v += 0.5 + Math.random() * 0.3;
+    if (i === focusIdx - 1 || i === focusIdx + 1) v += 0.15;
+    w.push(v);
+    sum += v;
+  }
+  return w.map(v => v / sum);
+}
+
+/* ══════════════════════════════════════════════
+   DRAW TRANSFORMER SVG
+══════════════════════════════════════════════ */
+function drawTransformer() {
+  const svg = document.getElementById('tfmSvg');
+  const tokens = TFM.tokens.length > 0 ? TFM.tokens : ['[waiting', 'for', 'input]'];
+  const n = Math.min(tokens.length, 10);
+  const displayTokens = tokens.slice(0, n);
+
+  const W = 740;
+  const TROW_Y = 370;       // token row y
+  const EMB_Y = 310;        // embedding row y
+  const L_TOP = 60;         // top of layer stack
+  const L_H = 46;           // layer height
+  const L_GAP = 8;          // gap between layers
+  const LX = 20;            // layer left x
+  const LW = 340;           // layer block width
+  const numL = TFM.numLayers;
+
+  // Token positions (left side)
+  const tokW = Math.min(52, Math.floor((LW - 10) / n));
+  const tokGap = 4;
+  const tokTotalW = n * tokW + (n-1) * tokGap;
+  const tokStartX = LX + (LW - tokTotalW) / 2;
+
+  // Build attention weights for current token
+  const curIdx = TFM.curTokenIdx >= 0 ? TFM.curTokenIdx % n : Math.floor(n/2);
+  if (TFM.attnWeights.length !== n) {
+    TFM.attnWeights = genAttnWeights(n, curIdx);
   }
 
-  function setState(id, state, badge) {
-    const el = document.getElementById('s-' + id);
-    el.className = 'step ' + (state || '');
-    const b = el.querySelector('.step-badge');
-    if (state === 'active') {
-      b.innerHTML = '<span class="spin"></span>' + (badge || 'running');
-    } else {
-      b.textContent = badge || 'waiting';
+  let html = `
+  <defs>
+    <marker id="marr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M2 2L8 5L2 8" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  `;
+
+  /* ── LEFT: Layer stack ── */
+  const layerNames = ['Embedding', 'Attention + Norm', 'Feed-Forward + Norm', 'Output Head'];
+  const layerColors = ['#1e1e2e', '#1a2020', '#1a1a2e', '#1e201a'];
+  const layerAccents= ['#a78bfa', '#f59e0b', '#60a5fa', '#4ade80'];
+  const layerIcons  = ['E', 'A', 'FF', 'H'];
+  const layerHints  = [
+    'Converts each token ID into a dense 768-dim vector',
+    'Computes scaled dot-product attention across all tokens',
+    'Two-layer MLP expands dim × 4, applies GELU, projects back',
+    'Linear projection to vocab size → softmax → next token'
+  ];
+
+  for (let l = 0; l < numL; l++) {
+    const y = L_TOP + l * (L_H + L_GAP);
+    const isActive = (TFM.currentStep !== 'idle') && (l === TFM.activeLayer);
+    const isDone   = (TFM.currentStep !== 'idle') && (l < TFM.activeLayer);
+    const border   = isActive ? layerAccents[l] : (isDone ? '#333' : '#2a2a2a');
+    const bg       = isActive ? layerColors[l] : '#111';
+    const textCol  = isActive ? layerAccents[l] : (isDone ? '#555' : '#444');
+    const subCol   = isDone ? '#333' : '#333';
+
+    html += `
+    <g style="cursor:pointer" onclick="selectLayer(${l})">
+      <rect x="${LX}" y="${y}" width="${LW}" height="${L_H}" rx="5"
+        fill="${bg}" stroke="${border}" stroke-width="${isActive ? 1.5 : 0.5}"/>
+      <rect x="${LX}" y="${y}" width="36" height="${L_H}" rx="5"
+        fill="${isActive ? layerAccents[l]+'33' : '#1a1a1a'}" stroke="none"/>
+      <rect x="${LX+34}" y="${y}" width="1" height="${L_H}" fill="${border}" opacity="0.3"/>
+      <text x="${LX+18}" y="${y+L_H/2}" text-anchor="middle" dominant-baseline="central"
+        font-family="DM Mono,monospace" font-size="11" font-weight="600"
+        fill="${isActive ? layerAccents[l] : '#444'}">${layerIcons[l]}</text>
+      <text x="${LX+48}" y="${y+L_H*0.38}" dominant-baseline="central"
+        font-family="DM Sans,sans-serif" font-size="12" font-weight="500"
+        fill="${textCol}">${layerNames[l]}</text>
+      <text x="${LX+48}" y="${y+L_H*0.72}" dominant-baseline="central"
+        font-family="DM Mono,monospace" font-size="10"
+        fill="${subCol}">${layerHints[l]}</text>
+      ${isActive ? `<circle r="5" fill="${layerAccents[l]}" opacity="0.9">
+        <animate attributeName="cx" values="${LX+LW-12};${LX+LW-12}" dur="0s"/>
+        <animate attributeName="cy" values="${y+L_H/2};${y+L_H/2}" dur="0s"/>
+        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="1.2s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="scale" values="1;1.4;1" dur="1.2s" repeatCount="indefinite" additive="sum"/>
+      </circle>` : ''}
+    </g>
+    `;
+
+    // Arrow between layers
+    if (l < numL - 1) {
+      const ay = y + L_H + 1;
+      html += `<line x1="${LX+LW/2}" y1="${ay}" x2="${LX+LW/2}" y2="${ay+L_GAP}"
+        stroke="${isDone ? '#333' : '#2a2a2a'}" stroke-width="1" marker-end="url(#marr)"/>`;
     }
   }
 
-  function reset() {
-    ['input','loading','tokenizing','generating','detokenizing','done'].forEach(s => setState(s,'','waiting'));
-    ['d-input','d-loading','d-tokens','d-tok-stats','d-gentokens','d-gen-stats','d-final-stats']
-      .forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = ''; });
-    document.getElementById('d-output').textContent = '—';
+  /* ── LEFT: Token row ── */
+  for (let i = 0; i < n; i++) {
+    const tx = tokStartX + i * (tokW + tokGap);
+    const isCur = i === curIdx && TFM.currentStep !== 'idle';
+    const isDimmed = TFM.currentStep !== 'idle' && !isCur && TFM.showAttn;
+    const w = TFM.attnWeights[i] || 0;
+    const borderCol = isCur ? '#a78bfa' : '#333';
+    const tokLabel = displayTokens[i] ? displayTokens[i].replace(/[<>]/g,'') : '';
+    const shortLabel = tokLabel.length > 5 ? tokLabel.slice(0,4)+'…' : tokLabel;
+
+    html += `
+    <g style="cursor:pointer" onclick="setFocusToken(${i})">
+      <rect x="${tx}" y="${TROW_Y}" width="${tokW}" height="28" rx="3"
+        fill="${isCur ? '#2a1e3e' : '#161616'}"
+        stroke="${borderCol}" stroke-width="${isCur ? 1.5 : 0.5}"
+        opacity="${isDimmed ? 0.4 : 1}"/>
+      <text x="${tx+tokW/2}" y="${TROW_Y+14}" text-anchor="middle" dominant-baseline="central"
+        font-family="DM Mono,monospace" font-size="9" font-weight="500"
+        fill="${isCur ? '#a78bfa' : '#888'}"
+        opacity="${isDimmed ? 0.4 : 1}">${shortLabel}</text>
+    </g>
+    `;
+
+    // Embedding arrow up from token to embedding layer
+    const embTopY = L_TOP + (numL-1) * (L_H + L_GAP) + L_H;
+    html += `<line
+      x1="${tx+tokW/2}" y1="${TROW_Y}"
+      x2="${tx+tokW/2}" y2="${embTopY+8}"
+      stroke="${isCur ? '#a78bfa44' : '#22222288'}"
+      stroke-width="${isCur ? 1.5 : 0.5}"
+      stroke-dasharray="${isCur ? '' : '3 3'}"
+    />`;
   }
 
-  function chip(token, id, gen=false) {
-    const d = document.createElement('div');
-    d.className = 'tchip' + (gen ? ' gen' : '');
-    d.innerHTML = `<span class="tw">${esc(token)}</span><span class="ti">${id}</span>`;
-    return d;
+  /* ── RIGHT: Attention heatmap ── */
+  if (TFM.showAttn && TFM.currentStep !== 'idle') {
+    const RX = 400;
+    const RW = 320;
+    const RPAD = 12;
+    const cellSize = Math.min(28, Math.floor((RW - 2*RPAD) / n));
+    const gridW = n * cellSize;
+    const gridX = RX + (RW - gridW) / 2;
+    const gridTop = 30;
+    const gridH = gridW;
+
+    // Title
+    html += `<text x="${RX+RW/2}" y="18" text-anchor="middle"
+      font-family="DM Mono,monospace" font-size="10" fill="#555">
+      Attention heatmap (head 1)
+    </text>`;
+
+    // Heatmap cells
+    for (let qi = 0; qi < n; qi++) {
+      // regenerate weights per query position
+      const qw = genAttnWeights(n, qi === curIdx ? curIdx : qi);
+      for (let ki = 0; ki < n; ki++) {
+        const w = qw[ki];
+        const cx = gridX + ki * cellSize;
+        const cy = gridTop + qi * cellSize;
+        // Color: high = amber, med = blue, low = dark
+        let fillCol;
+        if (w > 0.35) fillCol = `rgba(245,158,11,${Math.min(1, w*2)})`;
+        else if (w > 0.1) fillCol = `rgba(59,130,246,${w*3})`;
+        else fillCol = `rgba(40,40,40,0.9)`;
+        html += `<rect x="${cx}" y="${cy}" width="${cellSize-1}" height="${cellSize-1}"
+          rx="2" fill="${fillCol}"/>`;
+      }
+    }
+
+    // Axis labels (query = rows, key = cols)
+    for (let i = 0; i < n; i++) {
+      const lbl = (displayTokens[i]||'').replace(/[<>]/g,'');
+      const short = lbl.length > 4 ? lbl.slice(0,3)+'…' : lbl;
+      // Col label (top)
+      html += `<text x="${gridX + i*cellSize + cellSize/2}" y="${gridTop-4}"
+        text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#444">${short}</text>`;
+      // Row label (left)
+      html += `<text x="${gridX-4}" y="${gridTop + i*cellSize + cellSize/2}"
+        text-anchor="end" dominant-baseline="central"
+        font-family="DM Mono,monospace" font-size="8" fill="#444">${short}</text>`;
+    }
+
+    // Highlight current row
+    html += `<rect
+      x="${gridX}" y="${gridTop + curIdx*cellSize}"
+      width="${gridW}" height="${cellSize-1}"
+      rx="2" fill="none" stroke="#a78bfa" stroke-width="1" opacity="0.6"/>`;
+
+    // Current token label
+    const curTok = displayTokens[curIdx] || '';
+    html += `<text x="${RX+RW/2}" y="${gridTop + gridH + 18}"
+      text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#a78bfa">
+      Query: "${curTok.replace(/[<>]/g,'')}"
+    </text>`;
+
+    /* ── Attention lines (token row → heatmap) ── */
+    for (let i = 0; i < n; i++) {
+      const tx = tokStartX + i * (tokW + tokGap) + tokW/2;
+      const w = TFM.attnWeights[i] || 0;
+      if (w < 0.05) continue;
+      const targetX = gridX + i * cellSize + cellSize/2;
+      const targetY = gridTop + curIdx * cellSize + cellSize/2;
+      const opacity = Math.min(0.9, w * 2.5);
+      const strokeW = Math.max(0.5, w * 6);
+      let stroke;
+      if (w > 0.35) stroke = `rgba(245,158,11,${opacity})`;
+      else if (w > 0.1) stroke = `rgba(59,130,246,${opacity})`;
+      else stroke = `rgba(100,100,100,${opacity*0.5})`;
+
+      html += `<path
+        d="M${tx} ${TROW_Y} C${tx} ${TROW_Y-40} ${targetX} ${gridTop+gridH+40} ${targetX} ${targetY}"
+        fill="none" stroke="${stroke}" stroke-width="${strokeW}" opacity="${opacity}"/>`;
+    }
   }
 
-  function stat(label, val) {
-    const d = document.createElement('div');
-    d.className = 'stat';
-    d.innerHTML = `${label}: <strong>${val}</strong>`;
-    return d;
+  /* ── RIGHT: Idle state message ── */
+  if (TFM.currentStep === 'idle') {
+    html += `
+    <rect x="400" y="60" width="320" height="240" rx="8"
+      fill="#111" stroke="#222" stroke-width="0.5"/>
+    <text x="560" y="165" text-anchor="middle"
+      font-family="DM Mono,monospace" font-size="11" fill="#333">
+      Attention weights will appear
+    </text>
+    <text x="560" y="182" text-anchor="middle"
+      font-family="DM Mono,monospace" font-size="11" fill="#333">
+      here during generation
+    </text>
+    `;
   }
 
-  function esc(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  /* ── Selected layer info panel ── */
+  html += `
+  <rect x="400" y="295" width="320" height="88" rx="5"
+    fill="#111" stroke="#222" stroke-width="0.5"/>
+  <text x="416" y="318" font-family="DM Mono,monospace" font-size="10" fill="#555">
+    CURRENT STAGE
+  </text>
+  <text id="stageTitle" x="416" y="338" font-family="DM Sans,sans-serif" font-size="13" font-weight="500" fill="#888">
+    ${TFM.currentStep === 'idle' ? 'Waiting…' : layerNames[TFM.activeLayer]}
+  </text>
+  <text id="stageDesc" x="416" y="358"
+    font-family="DM Mono,monospace" font-size="10" fill="#444">
+    ${TFM.currentStep === 'idle' ? 'Run the pipeline to begin' : layerHints[TFM.activeLayer]}
+  </text>
+  <text x="416" y="374" font-family="DM Mono,monospace" font-size="10" fill="#333">
+    ${TFM.tokens.length > 0 ? TFM.tokens.length + ' input tokens · ' + TFM.numHeads + ' attn heads' : ''}
+  </text>
+  `;
+
+  svg.innerHTML = html;
+}
+
+/* ══════════════════════════════════════════════
+   ANIMATION LOOP
+══════════════════════════════════════════════ */
+let animTick = 0;
+function runTransformerAnimation() {
+  if (!TFM.animate || TFM.currentStep === 'idle') return;
+  animTick++;
+  if (animTick % 40 === 0) {
+    TFM.activeLayer = (TFM.activeLayer + 1) % TFM.numLayers;
+    TFM.curTokenIdx = (TFM.curTokenIdx + 1) % Math.max(1, Math.min(TFM.tokens.length, 10));
+    TFM.attnWeights = [];
+    drawTransformer();
+    updateHint(TFM.activeLayer);
   }
+  TFM.animFrame = requestAnimationFrame(runTransformerAnimation);
+}
 
-  async function checkConn() {
-    const url = document.getElementById('backendUrl').value.trim().replace(/\/$/,'');
-    const dot = document.getElementById('dot');
-    if (!url) { dot.className = 'dot'; return; }
-    try {
-      const r = await fetch(url + '/', { signal: AbortSignal.timeout(4000) });
-      dot.className = r.ok ? 'dot on' : 'dot off';
-    } catch { dot.className = 'dot off'; }
+function updateHint(layer) {
+  const hints = [
+    '⟶ Token IDs are looked up in the embedding table and projected to hidden dim.',
+    '⟶ Query, Key, Value matrices are computed. Attention = softmax(QKᵀ/√d) · V',
+    '⟶ Two-layer MLP: expand to 4× hidden dim → GELU activation → project back.',
+    '⟶ Final hidden state projected to vocabulary size, top-p sampling picks next token.'
+  ];
+  const el = document.getElementById('tfmHint');
+  if (el) el.textContent = hints[layer] || '';
+}
+
+function selectLayer(l) {
+  TFM.activeLayer = l;
+  drawTransformer();
+  updateHint(l);
+}
+
+function setFocusToken(i) {
+  TFM.curTokenIdx = i;
+  TFM.attnWeights = genAttnWeights(Math.min(TFM.tokens.length, 10), i);
+  drawTransformer();
+}
+
+/* ══════════════════════════════════════════════
+   PIPELINE LOGIC
+══════════════════════════════════════════════ */
+function pick(btn) {
+  document.querySelectorAll('.model-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  model = btn.dataset.key;
+}
+
+function setState(id, state, badge) {
+  const el = document.getElementById('s-' + id);
+  el.className = 'step ' + (state || '');
+  const b = el.querySelector('.step-badge');
+  if (state === 'active') {
+    b.innerHTML = '<span class="spin"></span>' + (badge || 'running');
+  } else {
+    b.textContent = badge || 'waiting';
   }
+}
 
-  async function run() {
-    const url = document.getElementById('backendUrl').value.trim().replace(/\/$/,'');
-    const prompt = document.getElementById('promptInput').value.trim();
-    const maxTok = parseInt(document.getElementById('tokSlider').value);
+function showError(msg) {
+  const b = document.getElementById('errBanner');
+  b.textContent = '⚠ ' + msg;
+  b.classList.add('visible');
+}
 
-    if (!url)    { alert('Paste your Colab ngrok URL first!'); return; }
-    if (!prompt) { alert('Enter a prompt!'); return; }
+function clearError() {
+  const b = document.getElementById('errBanner');
+  b.textContent = '';
+  b.classList.remove('visible');
+}
 
-    reset();
-    const btn = document.getElementById('runBtn');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spin"></span> Running…';
+function reset() {
+  clearError();
+  ['input','loading','tokenizing','generating','detokenizing','done'].forEach(s => setState(s,'','waiting'));
+  ['d-input','d-loading','d-tokens','d-tok-stats','d-gentokens','d-gen-stats','d-final-stats']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  document.getElementById('d-output').textContent = '—';
 
-    setState('input', 'done', 'received');
-    document.getElementById('d-input').textContent = prompt;
+  // Reset transformer
+  TFM.tokens = [];
+  TFM.outputTokens = [];
+  TFM.currentStep = 'idle';
+  TFM.activeLayer = 0;
+  TFM.curTokenIdx = -1;
+  TFM.attnWeights = [];
+  if (TFM.animFrame) { cancelAnimationFrame(TFM.animFrame); TFM.animFrame = null; }
+  drawTransformer();
+  const hint = document.getElementById('tfmHint');
+  if (hint) hint.textContent = 'Run the pipeline to see the transformer process your tokens.';
+}
 
-    try {
-      const res = await fetch(`${url}/run`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, model_key: model, max_new_tokens: maxTok })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+function chip(token, id, gen = false) {
+  const d = document.createElement('div');
+  d.className = 'tchip' + (gen ? ' gen' : '');
+  d.innerHTML = `<span class="tw">${esc(token)}</span><span class="ti">${id}</span>`;
+  return d;
+}
 
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
+function stat(label, val) {
+  const d = document.createElement('div');
+  d.className = 'stat';
+  d.innerHTML = `${label}: <strong>${val}</strong>`;
+  return d;
+}
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split('\n');
-        buf = lines.pop();
-        for (const line of lines) {
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function getUrl() {
+  return document.getElementById('backendUrl').value.trim().replace(/\/+$/, '');
+}
+
+function scheduleCheck() {
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(checkConn, 800);
+}
+
+async function checkConn() {
+  const url = getUrl();
+  const dot = document.getElementById('dot');
+  if (!url) { dot.className = 'dot'; return; }
+  dot.className = 'dot';
+  try {
+    const r = await fetch(url + '/', {
+      signal: AbortSignal.timeout(5000),
+      headers: { 'ngrok-skip-browser-warning': '1' }
+    });
+    dot.className = r.ok ? 'dot on' : 'dot off';
+  } catch {
+    dot.className = 'dot off';
+  }
+}
+
+function stopRun() {
+  if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
+}
+
+async function run() {
+  const url    = getUrl();
+  const prompt = document.getElementById('promptInput').value.trim();
+  const maxTok = parseInt(document.getElementById('tokSlider').value);
+  if (!url)    { showError('Paste your Colab ngrok URL first!'); return; }
+  if (!prompt) { showError('Enter a prompt!'); return; }
+
+  reset();
+
+  const btn = document.getElementById('runBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Running…';
+  stopBtn.classList.add('visible');
+
+  setState('input', 'done', 'received');
+  document.getElementById('d-input').textContent = prompt;
+
+  abortCtrl = new AbortController();
+  try {
+    const res = await fetch(`${url}/run`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': '1'
+      },
+      body: JSON.stringify({ prompt, model_key: model, max_new_tokens: maxTok }),
+      signal: abortCtrl.signal
+    });
+
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status}${txt ? ': ' + txt.slice(0, 200) : ''}`);
+    }
+
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for (const part of parts) {
+        for (const line of part.split('\n')) {
           if (!line.startsWith('data:')) continue;
           const raw = line.slice(5).trim();
           if (!raw) continue;
-          try { handle(JSON.parse(raw)); } catch(e) {}
+          try { handle(JSON.parse(raw)); } catch(e) { console.warn('JSON parse:', e, raw); }
         }
       }
-    } catch(e) {
-      alert('Error: ' + e.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = '▶ &nbsp; Run Pipeline';
     }
+  } catch (e) {
+    if (e.name === 'AbortError') showError('Run stopped by user.');
+    else { showError(e.message); console.error(e); }
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '▶ &nbsp; Run Pipeline';
+    stopBtn.classList.remove('visible');
+    abortCtrl = null;
   }
+}
 
-  function handle(ev) {
-    switch(ev.step) {
-      case 'loading':
-        setState('loading', 'active', 'loading model');
-        break;
-      case 'loading_done':
-        setState('loading', 'done', 'loaded');
-        document.getElementById('d-loading').textContent =
-          `model:     ${ev.model_label}\nload time: ${ev.load_time_sec}s`;
-        break;
-      case 'tokenizing':
-        setState('tokenizing', 'active', 'tokenizing');
-        break;
-      case 'tokenizing_done': {
-        setState('tokenizing', 'done', 'done');
-        const tg = document.getElementById('d-tokens');
-        (ev.token_pairs||[]).forEach((p,i) => {
-          const c = chip(p.token, p.id);
-          c.style.animationDelay = (i * 35) + 'ms';
-          tg.appendChild(c);
-        });
-        const ts = document.getElementById('d-tok-stats');
-        ts.appendChild(stat('input tokens', ev.token_count));
-        break;
-      }
-      case 'generating':
-        setState('generating', 'active', 'predicting');
-        break;
-      case 'generating_done': {
-        setState('generating', 'done', 'done');
-        const gg = document.getElementById('d-gentokens');
-        (ev.new_token_pairs||[]).forEach((p,i) => {
-          const c = chip(p.token, p.id, true);
-          c.style.animationDelay = (i * 25) + 'ms';
-          gg.appendChild(c);
-        });
-        const gs = document.getElementById('d-gen-stats');
-        gs.appendChild(stat('new tokens', ev.new_token_count));
-        gs.appendChild(stat('time', ev.generation_time_sec + 's'));
-        gs.appendChild(stat('speed', ev.tokens_per_sec + ' tok/s'));
-        break;
-      }
-      case 'detokenizing':
-        setState('detokenizing', 'active', 'decoding');
-        break;
-      case 'done':
-        setState('detokenizing', 'done', 'done');
-        setState('done', 'done', 'complete');
-        document.getElementById('d-output').textContent = ev.generated_text || ev.full_output || '—';
+/* ══════════════════════════════════════════════
+   SSE EVENT HANDLER
+══════════════════════════════════════════════ */
+function handle(ev) {
+  switch (ev.step) {
+
+    case 'loading':
+      setState('loading', 'active', 'loading model');
+      break;
+
+    case 'loading_done':
+      setState('loading', 'done', 'loaded');
+      document.getElementById('d-loading').textContent =
+        `model:     ${ev.model_label}\nload time: ${ev.load_time_sec}s (cached after first run)`;
+      break;
+
+    case 'tokenizing':
+      setState('tokenizing', 'active', 'tokenizing');
+      break;
+
+    case 'tokenizing_done': {
+      setState('tokenizing', 'done', 'done');
+      const tg = document.getElementById('d-tokens');
+      const pairs = ev.token_pairs || [];
+      pairs.forEach((p, i) => {
+        const c = chip(p.token, p.id);
+        c.style.animationDelay = Math.min(i * 30, 600) + 'ms';
+        tg.appendChild(c);
+      });
+      const ts = document.getElementById('d-tok-stats');
+      ts.appendChild(stat('input tokens', ev.token_count));
+
+      // Feed tokens into transformer viz
+      TFM.tokens = (ev.token_pairs || []).map(p => p.token);
+      TFM.curTokenIdx = Math.floor(TFM.tokens.length / 2);
+      TFM.attnWeights = genAttnWeights(Math.min(TFM.tokens.length, 10), TFM.curTokenIdx);
+      break;
+    }
+
+    case 'generating':
+      setState('generating', 'active', 'predicting tokens');
+      // Start transformer visualization
+      TFM.currentStep = 'embedding';
+      TFM.activeLayer = 0;
+      drawTransformer();
+      updateHint(0);
+      document.getElementById('tfmHint').textContent =
+        '⟶ Embedding layer: converting token IDs into 768-dim vectors…';
+
+      // Step through layers with delay
+      let layerIdx = 0;
+      const layerLabels = ['embedding', 'attn', 'ffn', 'head'];
+      const stepInterval = setInterval(() => {
+        layerIdx++;
+        if (layerIdx >= TFM.numLayers) {
+          clearInterval(stepInterval);
+          TFM.currentStep = 'done';
+          return;
+        }
+        TFM.activeLayer = layerIdx;
+        TFM.curTokenIdx = (TFM.curTokenIdx + 1) % Math.max(1, Math.min(TFM.tokens.length, 10));
+        TFM.attnWeights = genAttnWeights(Math.min(TFM.tokens.length, 10), TFM.curTokenIdx % Math.min(TFM.tokens.length,10));
+        drawTransformer();
+        updateHint(layerIdx);
+        if (TFM.animate) runTransformerAnimation();
+      }, 900);
+      break;
+
+    case 'generating_done': {
+      setState('generating', 'done', 'done');
+      const gg = document.getElementById('d-gentokens');
+      const pairs = ev.new_token_pairs || [];
+      pairs.forEach((p, i) => {
+        const c = chip(p.token, p.id, true);
+        c.style.animationDelay = Math.min(i * 20, 600) + 'ms';
+        gg.appendChild(c);
+      });
+      const gs = document.getElementById('d-gen-stats');
+      gs.appendChild(stat('new tokens', ev.new_token_count));
+      gs.appendChild(stat('time', ev.generation_time_sec + 's'));
+      gs.appendChild(stat('speed', ev.tokens_per_sec + ' tok/s'));
+
+      // Show generated tokens in viz
+      TFM.outputTokens = (ev.new_token_pairs || []).map(p => p.token);
+      TFM.currentStep = 'done';
+      TFM.activeLayer = 3;
+      drawTransformer();
+      const hint = document.getElementById('tfmHint');
+      if (hint) hint.textContent =
+        '✓ Generation complete. Click any token above to inspect its attention weights.';
+      break;
+    }
+
+    case 'detokenizing':
+      setState('detokenizing', 'active', 'decoding');
+      break;
+
+    case 'done':
+      setState('detokenizing', 'done', 'done');
+      setState('done', 'done', 'complete');
+      document.getElementById('d-output').textContent =
+        ev.generated_text || ev.full_output || '—';
+      {
         const fs = document.getElementById('d-final-stats');
         fs.appendChild(stat('total time', ev.total_time_sec + 's'));
-        break;
-      case 'error':
-        alert('Backend error: ' + ev.message);
-        break;
-    }
+        if (ev.tokens_per_sec) fs.appendChild(stat('speed', ev.tokens_per_sec + ' tok/s'));
+      }
+      break;
+
+    case 'error':
+      showError(ev.message);
+      if (ev.traceback) console.error('Backend traceback:\n' + ev.traceback);
+      break;
   }
+}
+
+// Initial draw
+drawTransformer();
 </script>
 </body>
 </html>
-
